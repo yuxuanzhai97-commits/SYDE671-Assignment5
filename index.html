@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="See what Lucas–Kanade and Horn–Schunck estimate from three pairs of images.">
+<title>Optical Flow</title>
+<link rel="stylesheet" href="style.css">
+<script src="lab.js" defer></script>
+</head>
+<body>
+<header class="top wrap"><a class="brand" href="#">Optical Flow</a><nav aria-label="Main"><a href="#explore">Explorer</a><a href="#methods">Methods</a></nav></header>
+<main class="wrap">
+<section class="hero">
+  <div><p class="eyebrow">SYDE 671 Assignment 5</p><h1>Optical Flow</h1><p class="intro">What moves between frames? Compare Lucas–Kanade and Horn–Schunck on a shifting texture, a rotating sphere, and an Oxford corridor.</p><a class="cta" href="#explore">Explore the results</a></div>
+  <figure class="hero-art"><img src="assets/sphere_hs_lambda1.png" alt="Cyan optical flow arrows over the grayscale sphere and striped background"><figcaption>Rotating sphere · Horn–Schunck · λ = 1</figcaption></figure>
+</section>
+<section id="explore" class="explore">
+  <div class="section-head"><div><p class="eyebrow">IMAGE PAIRS &amp; FLOW FIELDS</p><h2>Compare the results</h2></div></div>
+  <div class="controls">
+    <fieldset><legend>Dataset</legend><label><input type="radio" name="dataset" value="synth">Synthetic</label><label><input type="radio" name="dataset" value="sphere" checked>Sphere</label><label><input type="radio" name="dataset" value="corridor">Corridor</label></fieldset>
+    <fieldset><legend>Method</legend><label><input type="radio" name="method" value="lk" checked>Lucas–Kanade</label><label><input type="radio" name="method" value="hs">Horn–Schunck</label></fieldset>
+    <fieldset id="settings"><legend>Window size</legend></fieldset>
+  </div>
+  <div class="viewer">
+    <div class="inputs">
+      <div class="input-head"><h3>Input frames</h3><label id="gray-label"><input type="checkbox" id="gray"> Grayscale</label></div>
+      <div class="frames"><figure><img id="first" src="assets/sphere-0.png" alt="Sphere first frame"><figcaption id="first-name">sphere.0.ppm</figcaption></figure><figure><img id="second" src="assets/sphere-1.png" alt="Sphere second frame"><figcaption id="second-name">sphere.1.ppm</figcaption></figure></div>
+      <p id="dataset-note"></p>
+    </div>
+    <figure class="result"><img id="flow" src="assets/sphere_lk_15x15.png" alt="Lucas–Kanade flow plot for the sphere using a 15 by 15 window"><figcaption id="result-note" aria-live="polite"></figcaption></figure>
+  </div>
+</section>
+<section id="methods" class="methods">
+  <p class="eyebrow">PYTHON IMPLEMENTATION</p><h2>How the flow is estimated</h2>
+  <p class="intro">Both methods start with the same two frames. The script converts them to grayscale and scales their intensities to [0, 1]. Averaging the frames gives the image used for the spatial derivatives. Subtracting the first frame from the second gives the temporal derivative.</p>
+  <div class="method-grid">
+    <article><h3>Lucas–Kanade</h3><code>Iₓu + Iᵧv = −Iₜ</code><p>Lucas–Kanade uses the pixels in each window to estimate motion at its center. It picks the motion that gives the smallest sum of squared errors in the brightness equation. If the smallest eigenvalue is below 0.01, the script skips that window. A flat patch or a straight edge can leave at least one direction of motion ambiguous.</p><p>A small window can follow changes in motion near a boundary. A larger window gathers more gradient information, though it can blend motions from both sides of that boundary.</p></article>
+    <article><h3>Horn–Schunck</h3><code>Brightness error + λ × flow smoothness penalty</code><p>Horn–Schunck estimates the whole flow field together using conjugate gradients. The smoothness term adds up the squared differences between neighboring flow vectors, so abrupt changes cost more.</p><p>The assignment starts with λ = 150. Try λ = 1 in the explorer to see what happens when the brightness term has more influence and the flow can vary more across the image.</p></article>
+  </div>
+  <p class="units">Flow is measured in pixels per frame. Positive <i>u</i> points right and positive <i>v</i> points down. Each plot shows a sample of the flow field on a grid. The arrows are drawn at 4× their computed length so you can see small motions.</p>
+</section>
+</main>
+<footer class="wrap">SYDE 671 · Assignment 5</footer>
+</body>
+</html>
